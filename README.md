@@ -29,7 +29,15 @@ Ang mga folder ng skill ay [Codex](https://learn.chatgpt.com/docs/build-skills) 
 - Ang galaw ng bibig ay batay sa volume o sa cues na itinakda mo. Walang built-in speech recognition. Ang isang mahabang recording ay nangangailangan ng scene timings.
 - Ang simpleng studio ay para sa blankong mukha. Para sa detalyadong character tulad ni Kuya Sel, gamitin ang layers sa FORMAT.md.
 - Bawat scene ay may caption at animated na text o static screenshot. Puwede ang music bed. Walang built-in video editor, voice cloning o automatic posting.
-- Bagong standalone implementation ito. Hindi nito kailangan ang Talking Explainer, HyperFrames, ElevenLabs o online service sa pag-render. Ang source, prompts at sample ay para sa local project. Walang piniling public distribution license. Tingnan ang NOTICE.md bago i-publish.
+- Bagong standalone implementation ito. Hindi nito kailangan ang Talking Explainer, HyperFrames, ElevenLabs o online service sa pag-render.
 - Panatilihin ang projects/ sa labas ng Git. Kasama sa preview ang nakapaloob na artwork. Huwag ipamahagi ang personal na files nang walang pahintulot.
 
 Run `node tools/test.mjs` for the local smoke test. It creates and removes its own temporary test project.
+
+## Lisensya
+
+- **Code at skills** · [MIT](LICENSE). Isama ang copyright at license notice kapag ipinamahagi ang software o malaking bahagi nito.
+- **Tutorial at prompts** · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kilalanin si Kuya Sel, isama ang link sa lisensya at tukuyin ang binago.
+- **Orbit** · [Libreng gamitin sa tutorials at videos](examples/ORBIT.md), kasama ang monetized videos. Gumamit ng sariling mascot para sa branding mo.
+
+Tingnan ang [kumpletong saklaw at halimbawa ng attribution](NOTICE.md). Hindi kasama sa download ang personal na mascot at recordings ni Kuya Sel.

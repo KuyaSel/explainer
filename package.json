@@ -9,5 +9,6 @@
   "scripts": {
     "doctor": "node sel.mjs doctor",
     "test": "node tools/test.mjs"
-  }
+  },
+  "license": "MIT"
 }
