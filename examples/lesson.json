@@ -1,0 +1,28 @@
+{
+  "brand": "KUYA SEL",
+  "accent": "#ff954e",
+  "font": "Arial",
+  "scenes": [
+    {
+      "title": "What is a prompt?",
+      "caption": "A prompt tells A I what you want it to do.",
+      "pose": "wave",
+      "expression": "happy",
+      "demo": "Write a caption."
+    },
+    {
+      "title": "Give it context.",
+      "caption": "Add a topic, a length, and an audience.",
+      "pose": "present-right",
+      "expression": "thinking",
+      "demo": "Write a ten-word caption about coding for beginners."
+    },
+    {
+      "title": "Check the result.",
+      "caption": "Read the answer. Count the words. Then make it yours.",
+      "pose": "thumbs-up",
+      "expression": "happy",
+      "demo": "Build your first app today, one line at a time."
+    }
+  ]
+}

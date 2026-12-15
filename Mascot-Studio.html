@@ -1,0 +1,40 @@
+<!doctype html><html lang="fil"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuya Sel • Mascot Studio</title>
+<style>*{box-sizing:border-box}body{margin:4% auto;padding:0 4%;max-width:1150px;background:#0e182a;color:#fff;font:17px/1.5 system-ui}main{display:grid;grid-template-columns:1fr 1fr;gap:32px}h1{font-size:clamp(32px,5vw,56px);margin:0}span,b{color:#ffae6d}canvas{background:radial-gradient(#384e72,#1d2a42);width:100%;border-radius:28px;cursor:crosshair;touch-action:none}button,input{color:white;background:#263956;border:1px solid #59708e;padding:12px;border-radius:10px;margin:5px 0;font:inherit;max-width:100%}button{cursor:pointer}button.active,button:hover{color:#151d2c;background:#ff9b58}pre{font:14px monospace;white-space:pre-wrap}p{color:#d0d9e9}@media(max-width:720px){main{display:block}}</style>
+<h1>Kuya <span>Sel</span> / Mascot Studio</h1><p>Para sa simpleng cartoon. Gumamit ng transparent PNG na walang mata, kilay at bibig. Dito lang sa browser ang larawan.</p>
+<main><section><canvas id="art" width="860" height="940"></canvas></section><section>
+<b>1 · Piliin ang pose</b><br><input id="pick" type="file" accept="image/png"><p>Gumuhit ng kahon sa larawan. Isama ang dalawang mata at kilay sa iisang kahon. Gumuhit ulit para itama.</p>
+<button id="eyes" class="active">2 · Mata</button> <button id="mouth">3 · Bibig</button> <button id="play">4 · Subukan</button>
+<p id="msg" role="status">Pumili ng PNG para magsimula.</p>
+<pre id="code"></pre><button id="save" disabled>I-save ang mascot.json</button>
+<p>Ilagay ang PNG at mascot.json sa folder ng lesson. Basahin ang <a style="color:#ffae6d" href="Tutorial.html">tutorial</a> para sa voice-over at render.</p></section></main>
+<script src="engine/features.js"></script><script>
+const $=id=>document.getElementById(id),art=$('art'),ctx=art.getContext('2d')
+let pic,scale,X,Y,mode='eyes',pose={},start,playing=false
+function select(k){mode=k;playing=false;for(const id of ['eyes','mouth','play'])$(id).classList.toggle('active',id===k)}
+$('eyes').onclick=()=>select('eyes');$('mouth').onclick=()=>select('mouth')
+$('play').onclick=()=>{if(pose.eyes&&pose.mouth){select('play');playing=true}}
+$('pick').onchange=async()=>{
+ const file=$('pick').files[0];if(!file)return
+ pic=await createImageBitmap(file);scale=Math.min(830/pic.width,910/pic.height);X=(860-pic.width*scale)/2;Y=(940-pic.height*scale)/2
+ pose={file:file.name,style:'simple'};select('eyes');$('save').disabled=true;$('code').textContent='';$('msg').textContent='Gumuhit ng kahon para sa mata at kilay.'
+}
+function pos(e){const r=art.getBoundingClientRect();return [Math.max(0,Math.min(pic.width,Math.round(((e.clientX-r.left)*860/r.width-X)/scale))),Math.max(0,Math.min(pic.height,Math.round(((e.clientY-r.top)*940/r.height-Y)/scale)))]}
+art.onpointerdown=e=>{if(!pic||playing)return;start=pos(e);art.setPointerCapture(e.pointerId)}
+art.onpointermove=e=>{if(!start)return;let [x,y]=start,[a,b]=pos(e);if(Math.abs(x-a)>3&&Math.abs(b-y)>3)pose[mode]=[Math.min(x,a),Math.min(y,b),Math.abs(x-a),Math.abs(y-b)]}
+art.onpointerup=e=>{
+ if(!start)return;art.onpointermove(e);start=null
+ if(pose.eyes&&pose.mouth){$('save').disabled=false;$('msg').textContent='Subukan ang pagkurap at pagsasalita. Piliin ang Mata o Bibig para baguhin.';$('code').textContent=JSON.stringify(pose)}
+ else if(pose.eyes){select('mouth');$('msg').textContent='Gumuhit ng kahon para sa nakabukang bibig.'}
+}
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pose,null,2)],{type:'application/json'}));a.download='mascot.json';a.click()}
+function tick(t){
+ ctx.clearRect(0,0,860,940)
+ if(pic){
+  ctx.save();ctx.translate(X,Y);ctx.scale(scale,scale);ctx.drawImage(pic,0,0)
+  if(pose.eyes&&pose.mouth)features(ctx,pose,playing?['rest','open','small','wide','round'][Math.floor(t/180)%5]:'rest','neutral',playing&&t%2200<160?2:0)
+  if(!playing)for(const k of ['eyes','mouth'])if(pose[k]){ctx.lineWidth=2/scale;ctx.strokeStyle='#ffac60';ctx.strokeRect(...pose[k])}
+  ctx.restore()
+ }else{ctx.font='bold 42px system-ui';ctx.fillStyle='#e6efff';ctx.textAlign='center';ctx.fillText('Piliin ang mascot PNG',430,470)}
+ requestAnimationFrame(tick)
+}requestAnimationFrame(tick)</script></html>

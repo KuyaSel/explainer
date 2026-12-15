@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kuya Sel AI Explainer"
+  short_description: "Build a talking mascot and export narrated MP4 lessons"
+  default_prompt: "Use $kuya-sel-ai-explainer to guide me from my mascot to my first narrated video."

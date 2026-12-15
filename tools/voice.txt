@@ -1,0 +1,8 @@
+$line=[Console]::In.ReadToEnd() | ConvertFrom-Json
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Speech
+$voice=New-Object System.Speech.Synthesis.SpeechSynthesizer
+try {
+ $voice.SetOutputToWaveFile($line.wav)
+ $voice.Speak($line.text)
+} finally { $voice.Dispose() }

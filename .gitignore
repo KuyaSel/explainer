@@ -1,0 +1,10 @@
+projects/
+node_modules/
+.env*
+*.mp3
+*.wav
+*.mp4
+*.zip
+*.log
+.DS_Store
+Thumbs.db
