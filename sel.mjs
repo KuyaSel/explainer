@@ -1,3 +1,4 @@
+import {mix} from './engine/mix.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
@@ -40,6 +41,7 @@ async function main(){
   if(cmd==='new')return
   check(process.platform==='win32','Use new and supply recorded voice on this OS')
   const template=read(config)
+  Object.assign(template,{highlight:true,sfx:true});template.scenes.forEach((s,i)=>s.transition=['slide','push','rise'][i%3])
   if(file==='--mascot'){
    for(const n of ['orbit.png','mascot.json'])fs.copyFileSync('examples/'+n,local(n))
    template.mascot='mascot.json'
@@ -58,7 +60,7 @@ async function main(){
  check(/^#[a-f0-9]{6}$/i.test(cfg.accent),'Use a six digit hex accent')
  let duration=0
  const audio=local('_preview.wav')
- check(![cfg.audio,cfg.music,...scenes.map(s=>s.audio)].filter(Boolean).some(n=>local(n).toLowerCase()===audio.toLowerCase()),'Rename input _preview.wav')
+ check(![cfg.audio,cfg.music,...scenes.map(s=>s.audio)].filter(Boolean).some(n=>['_preview.wav','_mix.wav','_ticks.pcm','preview.html'].includes(n.toLowerCase())),'Rename input _preview.wav')
  if(cfg.audio){
   ff('-y','-i',local(cfg.audio),'-vn','-ar','48000','-ac','1',audio)
   duration=+probe(audio).format.duration
@@ -93,6 +95,15 @@ async function main(){
   if(layered&&s.expression&&s.expression!=='neutral')check(images['eyes/'+s.expression],'Missing expression '+s.expression)
   for(const [a,b,m] of s.cues||[])check(a>=s.at&&a<b&&b<=(scenes[i+1]?.at??duration)&&(!layered||m==='rest'||images['mouths/'+m]),'Check mouth cue in scene '+(i+1))
  }
+ for(const [i,s] of scenes.entries()){
+  const span=(scenes[i+1]?.at??duration)-s.at
+  if(s.wordTimes)check(s.wordTimes.length===s.caption.trim().split(/\s+/).length&&s.wordTimes.every((t,j)=>t>=0&&t<span&&(!j||t>=s.wordTimes[j-1])),'Invalid wordTimes '+i)
+  if(s.phones)for(const [a,b,p] of s.phones)check(a>=0&&b>a&&b<=span+.001&&typeof p==='string'&&p.length,'Invalid phones '+i)
+  if(s.zoom)check(s.zoom>=1&&s.zoom<=3,'Zoom must be 1 to 3')
+  if(s.focus)check(s.focus.length===2&&s.focus.every(x=>x>=0&&x<=1),'Focus must be fractional')
+ }
+ mix(ff,local,cfg,duration)
+ const soundtrack=cfg.music||cfg.sfx?'_mix.wav':'_preview.wav'
  const pcm=ff('-i',audio,'-ar','12000','-ac','1','-f','s16le','-'),levels=[]
  for(let j=0;j<pcm.length;j+=800){
   let sum=0;for(let k=j;k<Math.min(pcm.length,j+800);k+=2)sum+=pcm.readInt16LE(k)**2
@@ -100,15 +111,14 @@ async function main(){
  }
  const peak=Math.max(120,[...levels].sort((a,b)=>b-a)[Math.floor(levels.length*.94)])
  const data={...cfg,images,duration,levels:levels.map(x=>Math.round(100*x/peak)/100)}
- const html='<!doctype html><meta charset="utf-8"><title>Kuya Sel · Preview</title><style>body{background:#070d18;margin:0;display:grid;place-items:center;height:100vh}canvas,audio{width:min(100%,158vh)}</style><canvas id="stage" width="1920" height="1080"></canvas><audio controls id="audio" src="_preview.wav"></audio><script>const data='+JSON.stringify(data).replace(/</g,'\\u003c')+'\n'+fs.readFileSync('engine/features.js','utf8')+' '+fs.readFileSync('engine/stage.js','utf8')+'</script>'
+ const html='<!doctype html><meta charset="utf-8"><title>Kuya Sel · Preview</title><style>body{background:#070d18;margin:0;display:grid;place-items:center;height:100vh}canvas,audio{width:min(100%,158vh)}</style><canvas id="stage" width="1920" height="1080"></canvas><audio controls id="audio" src="'+soundtrack+'"></audio><script>const data='+JSON.stringify(data).replace(/</g,'\\u003c')+'\n'+fs.readFileSync('engine/features.js','utf8')+' '+fs.readFileSync('engine/motion.js','utf8')+' '+fs.readFileSync('engine/stage.js','utf8')+'</script>'
  const page=local('preview.html')
  fs.writeFileSync(page,html)
  console.log('Preview:',page)
  if(cmd==='preview')return
  const out=local(name+'-'+Date.now()+'.mp4'),frames=Math.ceil(duration*30)
  await capture(pathToFileURL(page).href+'#export',async evaluate=>{
-  const args=['-v','error','-n','-f','image2pipe','-framerate','30','-vcodec','mjpeg','-i','-','-i',audio]
-  if(cfg.music)args.push('-stream_loop','-1','-i',local(cfg.music),'-filter_complex','[2:a]volume=0.09[bg];[1:a][bg]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[m]','-map','0:v','-map','[m]')
+  const args=['-v','error','-n','-f','image2pipe','-framerate','30','-vcodec','mjpeg','-i','-','-i',local(soundtrack)]
   const enc=spawn('ffmpeg',[...args,'-c:v','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',out],{stdio:['pipe','ignore','inherit'],windowsHide:true})
   const done=once(enc,'exit')
   enc.stdin.on('error',()=>{})

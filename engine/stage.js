@@ -31,7 +31,10 @@ function lines(msg,x,y,width,size,count,color){
 function voice(t,s){
  const a=data.levels[Math.min(data.levels.length-1,Math.floor(t*30))]||0
  const cue=s.cues?.find(([start,end])=>t>=start&&t<end)
- return cue?cue[2]:a<.045?'rest':a<.20?'small':a<.48?'round':a<.74?'wide':'open'
+ if(cue)return cue[2]
+ const ph=s.phones?.find(([a,b])=>t-s.at>=a&&t-s.at<b)
+ if(ph){const m=soundShape(ph[2]);if(!data.poses||images['mouths/'+m]||m==='rest'||data.poses[s.pose]?.style==='simple')return m}
+ return a<.045?'rest':a<.20?'small':a<.48?'round':a<.74?'wide':'open'
 }
 function robot(s,t,m,blink){
  c.save();c.translate(0,-310)
@@ -78,7 +81,7 @@ function paint(t){
  const i=data.scenes.findLastIndex(s=>s.at<=t),s=data.scenes[Math.max(i,0)]
  const elapsed=t-s.at,progress=1-Math.pow(1-Math.min(1,elapsed/.45),3)
  c.setTransform(stage.width/1920,0,0,stage.height/1080,0,0)
- const dark=i%2===0,fg=dark?paper:ink
+ const theme=s.theme||data.theme, dark=theme==="dark"||theme!=="light"&&i%2===0,fg=dark?paper:ink
  c.fillStyle=dark?ink:paper;c.fillRect(0,0,1920,1080)
  c.fillStyle=dark?'#263650':'#eddfcd'
  for(let x=0;x<765;x+=32)for(let y=180;y<890;y+=32)c.fillRect(x,y,3,3)
@@ -88,12 +91,11 @@ function paint(t){
   box(98,236,572,572,286,dark?'#293e60':'#ffe0bf')
   presenter(s,t)
  }
- const x=s.full?960:1260,w=s.full?1550:1040
- c.save();c.translate(0,32*(1-progress));c.globalAlpha=.38+.62*progress
+ const x=s.full?960:1260,w=s.full?1680:1040,end=data.scenes[i+1]?.at??data.duration
+ c.save();enter(s.transition||data.transition,progress,x)
  if(s.image){
-  const im=images[s.image],k=Math.min(w/im.width,574/im.height)
-  lines(s.title,x,230,w,68,2,fg)
-  c.drawImage(im,x-im.width*k/2,572-im.height*k/2,im.width*k,im.height*k)
+  lines(s.title,x,s.full?157:220,w,s.full?52:61,1,fg)
+  demoImage(s,x,w,elapsed/(end-s.at))
  }else{
   lines(s.title,x,360,w,105,3,fg)
   box(x-w/2,535,w,247,32,dark?'#22334f':'#ffffff')
@@ -101,8 +103,9 @@ function paint(t){
   lines(s.demo,x,676,w-98,55,3,fg)
  }
  c.restore()
- box(133,915,1654,120,25,'#060e1e')
- lines(s.caption,960,991,1574,46,2,'#fff')
+ if(data.highlight)captions(s,t,end)
+ else{box(133,915,1654,120,25,'#060e1e')
+ lines(s.caption,960,991,1574,46,2,'#fff')}
  box(0,1068,1920*t/data.duration,12,0,accent)
 }
 function renderFrame(t){paint(t);return stage.toDataURL('image/jpeg',.965).split(',')[1]}

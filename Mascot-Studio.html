@@ -5,11 +5,13 @@
 <main><section><canvas id="art" width="860" height="940"></canvas></section><section>
 <b>1 · Piliin ang pose</b><br><input id="pick" type="file" accept="image/png"><p>Gumuhit ng kahon sa larawan. Isama ang dalawang mata at kilay sa iisang kahon. Gumuhit ulit para itama.</p>
 <button id="eyes" class="active">2 · Mata</button> <button id="mouth">3 · Bibig</button> <button id="play">4 · Subukan</button>
+<p><label>Ekspresyon <select id="expression" style="padding:9px;border-radius:8px"><option>neutral</option><option>happy</option><option>thinking</option><option>focused</option><option>surprised</option><option>wink</option></select></label> <button id="back">Light / dark</button></p>
 <p id="msg" role="status">Pumili ng PNG para magsimula.</p>
 <pre id="code"></pre><button id="save" disabled>I-save ang mascot.json</button>
 <p>Ilagay ang PNG at mascot.json sa folder ng lesson. Basahin ang <a style="color:#ffae6d" href="Tutorial.html">tutorial</a> para sa voice-over at render.</p></section></main>
 <script src="engine/features.js"></script><script>
 const $=id=>document.getElementById(id),art=$('art'),ctx=art.getContext('2d')
+$('back').onclick=()=>art.style.background=art.style.background?'':'#fff6e5'
 let pic,scale,X,Y,mode='eyes',pose={},start,playing=false
 function select(k){mode=k;playing=false;for(const id of ['eyes','mouth','play'])$(id).classList.toggle('active',id===k)}
 $('eyes').onclick=()=>select('eyes');$('mouth').onclick=()=>select('mouth')
@@ -32,7 +34,7 @@ function tick(t){
  ctx.clearRect(0,0,860,940)
  if(pic){
   ctx.save();ctx.translate(X,Y);ctx.scale(scale,scale);ctx.drawImage(pic,0,0)
-  if(pose.eyes&&pose.mouth)features(ctx,pose,playing?['rest','open','small','wide','round'][Math.floor(t/180)%5]:'rest','neutral',playing&&t%2200<160?2:0)
+  if(pose.eyes&&pose.mouth)features(ctx,pose,playing?['rest','open','small','wide','round'][Math.floor(t/180)%5]:'rest',$('expression').value,playing&&t%2200<160?2:0)
   if(!playing)for(const k of ['eyes','mouth'])if(pose[k]){ctx.lineWidth=2/scale;ctx.strokeStyle='#ffac60';ctx.strokeRect(...pose[k])}
   ctx.restore()
  }else{ctx.font='bold 42px system-ui';ctx.fillStyle='#e6efff';ctx.textAlign='center';ctx.fillText('Piliin ang mascot PNG',430,470)}

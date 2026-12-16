@@ -4,12 +4,14 @@ Gumawa ng narrated 1920 × 1080 video gamit ang sarili mong mascot, captions at 
 
 **Simulan sa [tutorial](docs/TUTORIAL.md)** o buksan ang **Tutorial.html** pagkatapos i-extract ang ZIP. May [prompts](docs/PROMPTS.md), [lesson format](docs/FORMAT.md) at [Mascot Studio](Mascot-Studio.html).
 
+![Orbit demo ng captions at animated mascot](docs/orbit-demo.gif)
+
 ## Quick start sa Windows
 
 I-install ang [Node.js 22 o higit pa](https://nodejs.org/en/download), [FFmpeg at FFprobe](https://ffmpeg.org/download.html) na may libx264 at Chrome o Edge. Buksan ang terminal sa folder na may sel.mjs. Walang npm install o API key na kailangan sa local renderer.
 
 ```powershell
-node sel.mjs doctor
+node tools/setup.mjs
 node sel.mjs demo unang-video --mascot
 ```
 
@@ -23,7 +25,14 @@ Buksan ang mismong project root bilang workspace. Magbukas ng bagong session. Sa
 
 Ang mga folder ng skill ay [Codex](https://learn.chatgpt.com/docs/build-skills) at [Claude Code](https://code.claude.com/docs/en/skills). Pareho ang nilalaman. Sinubukan sa Windows ang renderer. Hindi pa nasubukan sa live Claude Code session. Gumamit ng recorded audio at itakda ang CHROME sa ibang OS kung kailangan.
 
-## Saklaw ng unang bersyon
+## Bago sa v0.2
+
+- I-check ang mga kailangan sa Windows gamit ang `node tools/setup.mjs`. Ipinapakita nito kung ano ang kulang at saan ito kukunin.
+- Subukan ang ekspresyon at background sa Mascot Studio. Magdagdag ng timed mouth shapes at word highlights sa lesson.
+- Ituro ang isang button sa screenshot gamit ang focus at zoom. Pumili ng light o dark theme at transition sa bawat eksena.
+- Magdagdag ng sound effects at kusang hinaan ang music habang nagsasalita ang host.
+
+## Saklaw
 
 - Kasama ang practice mascot na si Orbit, isang robot na iginuhit ng renderer, at suporta sa sarili mong PNG layers.
 - Ang galaw ng bibig ay batay sa volume o sa cues na itinakda mo. Walang built-in speech recognition. Ang isang mahabang recording ay nangangailangan ng scene timings.

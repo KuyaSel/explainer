@@ -7,6 +7,7 @@ Sa unang practice, gagawin mo ang 3 eksena ng “What is a prompt?” kasama si 
 I-extract ang ZIP sa sariling folder. I-install ang Node.js 22+, FFmpeg kasama ang FFprobe at libx264, at Google Chrome o Edge. Tingnan ang download links sa README.md. Buksan ang folder na may sel.mjs sa Codex o Claude Code. Sa terminal doon patakbuhin ito.
 
 ```
+node tools/setup.mjs
 node sel.mjs doctor
 ```
 
@@ -32,7 +33,7 @@ Sa Prompts tab, gamitin ang unang prompt kasama ng sariling reference photo. Pum
 
 ## 04 · Itapat ang mata at bibig
 
-Buksan ang Mascot-Studio.html sa browser. Piliin ang orbit.png o ang sariling host.png. I-drag ang isang rectangle para sa dalawang mata at kilay. Pagkatapos, i-drag ang mas maliit na rectangle sa lugar ng nakabukang bibig. I-click ang Subukan at hintayin ang pagkurap. Ulitin ang pag-drag kung may tabingi. I-save ang mascot.json. Panatilihin ang eksaktong pangalan ng PNG na pinili mo.
+Buksan ang Mascot-Studio.html sa browser. Piliin ang orbit.png o ang sariling host.png. I-drag ang isang rectangle para sa dalawang mata at kilay. Pagkatapos, i-drag ang mas maliit na rectangle sa lugar ng nakabukang bibig. Subukan ang ibang expression at background para makita kung pantay ang mata at malinis ang gilid. I-click ang Subukan at hintayin ang pagkurap. Ulitin ang pag-drag kung may tabingi. I-save ang mascot.json. Panatilihin ang eksaktong pangalan ng PNG na pinili mo.
 
 Para kay Orbit, ang mata ay nagsisimula sa x 214, y 290 at may sukat na 500 × 173. Ang bibig ay nasa x 353, y 478 at may sukat na 226 × 145. May ready-made na examples/mascot.json para maikumpara.
 
@@ -76,7 +77,7 @@ Kopyahin ang unang JSON sa Format tab at palitan ang laman ng projects/unang-pro
 node sel.mjs preview unang-prompt
 ```
 
-Buksan ang preview.html sa project at pindutin ang Play. Panatilihing magkatabi ang preview.html at _preview.wav. Ang pagkurap ay automatic. Kung nahuhuli ang bibig, maglagay ng cues sa oras ng mismong tunog. Sa M, B at P, gamitin ang closed. Sa A, gamitin ang open. Para sa background music, maglagay ng sarili mong licensed track at music field. Pakinggan kung malinaw pa ang boses.
+Buksan ang preview.html sa project at pindutin ang Play. Panatilihing magkatabi ang preview.html at _preview.wav. Ang pagkurap ay automatic. Kung nahuhuli ang bibig, maglagay ng cues sa oras ng mismong tunog. Sa M, B at P, gamitin ang closed. Sa A, gamitin ang open. Para sa background music, maglagay ng sarili mong licensed track at music field. Pakinggan kung malinaw pa ang boses. Para sa highlight, zoom, transitions at sfx, tingnan ang mga opsyon sa v0.2 sa FORMAT.md.
 
 ## 11 · Export at quality check
 
